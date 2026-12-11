@@ -1229,7 +1229,13 @@ class TotalInvoiceViewSet(viewsets.ModelViewSet):
 
         return year, month, year_type_param
 
+
     def _apply_period_filter(self, queryset):
+        params = self.request.query_params
+
+        if not any(params.get(key) for key in ("year", "month", "year_type")):
+            return queryset
+
         year, month, year_type = self._parse_filters(self.request)
 
         if year_type == "FY":
@@ -1256,8 +1262,7 @@ class TotalInvoiceViewSet(viewsets.ModelViewSet):
                 )
 
         return queryset
-
-
+    
     def get_queryset(self):
         queryset = super().get_queryset()
         user = self.request.user
